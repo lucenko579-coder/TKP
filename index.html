@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Финансы бизнеса под контролем</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="wrap navigation" aria-label="Разделы предложения">
+      <a href="#task">Моя задача</a>
+      <a href="#services">Услуги и условия</a>
+      <a href="#calculator">Калькулятор</a>
+      <a href="#calendar">Пример</a>
+      <a href="#work">О работе</a>
+      <a href="#contact" class="nav-contact">Связаться <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div id="recipient" class="recipient" hidden>
+        <p id="recipient-name" class="recipient-name" hidden></p>
+        <p id="recipient-context" hidden></p>
+      </div>
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <h1 id="hero-title">Финансы бизнеса <em>под контролем</em></h1>
+          <p>Помогаю собственникам видеть финансовую картину бизнеса и принимать решения на основе цифр</p>
+          <div class="actions">
+            <a class="button primary" href="#task">Разобраться с моей задачей <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="#services">Посмотреть услуги и условия</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 400 320" focusable="false">
+            <defs>
+              <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M32 0H0V32" fill="none" stroke="#d7c2a5" stroke-width="1"/>
+              </pattern>
+              <linearGradient id="area" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                <stop offset="0" stop-color="#b88749" stop-opacity=".38"/>
+                <stop offset="1" stop-color="#b88749" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect x="17" y="12" width="366" height="296" rx="4" fill="none" stroke="#bc9b71"/>
+            <path d="M40 265V36H360V265Z" fill="url(#grid)" opacity=".8"/>
+            <circle cx="264" cy="139" r="79" fill="none" stroke="#c3a476"/>
+            <circle cx="264" cy="139" r="57" fill="#efe1cd" fill-opacity=".72" stroke="#cfb48d"/>
+            <path d="M40 242 104 210 136 220 200 163 232 173 296 105 360 70V265H40Z" fill="url(#area)"/>
+            <path d="M40 242 104 210 136 220 200 163 232 173 296 105 360 70" fill="none" stroke="#865822" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+            <path d="M40 265H360M40 36V265M296 105V265" fill="none" stroke="#b48f61" stroke-dasharray="3 5"/>
+            <circle cx="104" cy="210" r="4" fill="#fffcf8" stroke="#865822"/>
+            <circle cx="200" cy="163" r="4" fill="#fffcf8" stroke="#865822"/>
+            <circle cx="296" cy="105" r="5" fill="#fffcf8" stroke="#865822" stroke-width="2"/>
+            <circle cx="360" cy="70" r="4" fill="#865822"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="task" class="wrap section" aria-labelledby="task-title">
+      <h2 id="task-title" tabindex="-1">Моя задача</h2>
+      <fieldset id="task-options">
+        <legend class="sr-only">Выберите финансовую задачу</legend>
+        <div id="task-choices" class="cards task-cards"></div>
+      </fieldset>
+      <div id="task-advice" role="status"></div>
+      <div class="actions">
+        <button id="choose-format" class="button primary" type="button">Выбрать формат <span aria-hidden="true">↓</span></button>
+      </div>
+      <div id="task-error" class="error" role="alert"></div>
+    </section>
+
+    <section id="tariff" class="band" aria-labelledby="tariff-title">
+      <div class="wrap section">
+        <h2 id="tariff-title" tabindex="-1">Собери свой тариф</h2>
+        <div class="split">
+          <div>
+            <fieldset>
+              <legend>Предпочтительный формат</legend>
+              <div id="format-choices" class="stack"></div>
+              <button id="clear-format" class="text-button" type="button" disabled>Снять выбор формата</button>
+            </fieldset>
+            <fieldset class="directions">
+              <legend>Направления</legend>
+              <div id="direction-choices" class="stack"></div>
+            </fieldset>
+          </div>
+          <div class="card summary">
+            <div role="status">
+              <h3 id="summary-format">Формат обсудим на встрече</h3>
+              <p id="summary-directions">Направления обсудим на встрече</p>
+              <p id="summary-price" class="price">Стоимость уточняется</p>
+            </div>
+            <p class="muted">Окончательный состав и стоимость согласуем после обсуждения задач, масштаба бизнеса и необходимого объёма работы</p>
+            <button id="discuss-tariff" class="button primary" type="button">Обсудить в Telegram <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="wrap section" aria-labelledby="services-title">
+      <h2 id="services-title" tabindex="-1">Услуги и условия</h2>
+      <div id="service-cards" class="cards service-cards"></div>
+      <div class="section-links">
+        <a href="#tariff">Перейти к выбору тарифа</a>
+        <a href="#compatibility">Пройти проверку совместимости</a>
+      </div>
+    </section>
+
+    <section id="compatibility" class="band" aria-labelledby="compatibility-title">
+      <div class="wrap section">
+        <h2 id="compatibility-title" tabindex="-1">Готовы ли вы к работе с финансовым директором?</h2>
+        <p class="intro">Ответьте на пять вопросов, если хотите понять, что стоит обсудить на первой встрече</p>
+        <p id="progress" class="progress" role="status"></p>
+        <div id="compatibility-questions" class="stack"></div>
+        <div id="compatibility-announcement" class="sr-only" role="status"></div>
+        <div id="compatibility-result" class="card advice" hidden></div>
+        <a class="button secondary" href="#tariff">Перейти к выбору тарифа <span aria-hidden="true">↑</span></a>
+      </div>
+    </section>
+
+    <section id="calculator" class="wrap section" aria-labelledby="calculator-title">
+      <h2 id="calculator-title" tabindex="-1">Финансовый калькулятор</h2>
+      <p class="intro">Оцените, сколько денег связано в запасах и дебиторской задолженности с учётом финансирования от поставщиков.</p>
+      <div class="split">
+        <div class="card calculator-inputs">
+          <div class="amount-fields">
+            <div class="field">
+              <label for="revenue">Среднемесячная выручка, ₽</label>
+              <input id="revenue" type="text" inputmode="numeric" autocomplete="off" aria-describedby="revenue-error">
+              <p id="revenue-error" class="error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="inventory">Запасы, ₽</label>
+              <input id="inventory" type="text" inputmode="numeric" autocomplete="off" aria-describedby="inventory-error">
+              <p id="inventory-error" class="error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="receivables">Дебиторская задолженность, ₽</label>
+              <input id="receivables" type="text" inputmode="numeric" autocomplete="off" aria-describedby="receivables-error">
+              <p id="receivables-error" class="error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="payables">Кредиторская задолженность, ₽</label>
+              <input id="payables" type="text" inputmode="numeric" autocomplete="off" aria-describedby="payables-note payables-error">
+              <p id="payables-error" class="error" aria-live="polite"></p>
+            </div>
+          </div>
+          <p id="payables-note" class="hint">Включайте обычную беспроцентную отсрочку от поставщиков без просрочек, штрафов и потери скидок.</p>
+          <fieldset id="calc-modes">
+            <legend>Режим оценки</legend>
+            <div class="stack">
+              <label class="choice compact"><input type="radio" name="calc-mode" value="loan" checked>Стоимость привлечённого финансирования</label>
+              <label class="choice compact"><input type="radio" name="calc-mode" value="yield">Потенциальная доходность высвобожденных средств</label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label id="rate-label" for="rate">Годовая ставка по кредиту, %</label>
+            <input id="rate" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rate-error">
+            <p id="rate-error" class="error" aria-live="polite"></p>
+          </div>
+          <div class="actions">
+            <button id="fill-example" class="button secondary" type="button">Заполнить пример</button>
+            <button id="clear-calculator" class="text-button" type="button">Очистить</button>
+          </div>
+        </div>
+        <div class="card calc-results" role="status" aria-label="Результаты расчёта">
+          <dl>
+            <div id="capital-result" class="metric">
+              <dt>Связанный капитал</dt>
+              <dd id="capital-value">—</dd>
+              <dd id="capital-note" class="hint" hidden>Кредиторская задолженность превышает сумму запасов и дебиторской задолженности, поэтому связанный капитал равен нулю.</dd>
+            </div>
+            <div id="annual-result" class="metric">
+              <dt id="annual-label">Ориентировочная стоимость финансирования</dt>
+              <dd id="annual-value">—</dd>
+              <dd id="annual-note" class="hint">Вся сумма финансируется в течение года без учёта комиссий и погашений.</dd>
+            </div>
+            <div id="share-result" class="metric" hidden>
+              <dt>Доля от среднемесячной выручки</dt>
+              <dd id="share-value"></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="calendar" class="band" aria-labelledby="calendar-title">
+      <div class="wrap section">
+        <h2 id="calendar-title" tabindex="-1">Как платёжный календарь помогает планировать деньги</h2>
+        <p class="intro">Учебный пример на вымышленных данных. Это не прогноз для вашего бизнеса</p>
+        <div class="card calendar-card">
+          <fieldset>
+            <legend class="sr-only">Выберите неделю</legend>
+            <div id="week-choices" class="week-choices"></div>
+          </fieldset>
+          <table class="calendar-table" role="table">
+            <caption class="sr-only">Платёжный календарь, суммы в рублях</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Период</th>
+                <th scope="col" role="columnheader">Остаток на начало</th>
+                <th scope="col" role="columnheader">Ожидаемые поступления</th>
+                <th scope="col" role="columnheader">Планируемые платежи</th>
+                <th scope="col" role="columnheader">Расчётный остаток</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr id="calendar-row" role="row"></tr>
+            </tbody>
+          </table>
+          <p id="calendar-note" class="calendar-note" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" class="wrap section" aria-labelledby="work-title">
+      <h2 id="work-title" tabindex="-1">Порядок работы и конфиденциальность</h2>
+      <div class="split">
+        <div>
+          <ol class="work-steps">
+            <li>Знакомство и обсуждение задачи</li>
+            <li>Согласование состава, условий и стоимости</li>
+            <li>Работа с финансовой информацией</li>
+            <li>Обсуждение результатов и следующих решений</li>
+          </ol>
+          <p class="muted">Участие собственника и команды, сроки и доступ к данным согласуются до начала работы</p>
+        </div>
+        <div class="card privacy">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>
+          <p>Состав необходимых данных, порядок доступа и условия конфиденциальности обсудим до начала работы</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="band" aria-labelledby="contact-title">
+      <div class="wrap section">
+        <h2 id="contact-title" tabindex="-1">Связь в Telegram</h2>
+        <div class="split contact-layout">
+          <div>
+            <div class="field">
+              <label for="contact-name">Ваше имя</label>
+              <input id="contact-name" type="text" autocomplete="name" aria-describedby="contact-note">
+            </div>
+            <div class="field">
+              <label for="contact-task">Кратко опишите задачу</label>
+              <textarea id="contact-task" rows="3" aria-describedby="contact-note"></textarea>
+            </div>
+            <p id="contact-note" class="hint">Не указывайте пароли, номера счетов и другие конфиденциальные данные</p>
+          </div>
+          <div class="card">
+            <div class="field">
+              <label for="message">Текст сообщения</label>
+              <textarea id="message" rows="7"></textarea>
+            </div>
+            <p id="message-change" class="hint" role="status"></p>
+            <button id="refresh-message" class="text-button" type="button" hidden>Обновить по выбранным данным</button>
+            <div class="actions">
+              <a id="open-telegram" class="button primary" target="_blank" rel="noopener noreferrer" hidden>Открыть Telegram <span aria-hidden="true">↗</span></a>
+              <button id="copy-message" class="button secondary" type="button">Скопировать текст</button>
+            </div>
+            <p id="telegram-placeholder" class="hint">Контакт Telegram будет добавлен после согласования</p>
+            <p id="copy-message-status" class="hint" role="status"></p>
+          </div>
+        </div>
+        <div class="reset">
+          <button id="reset" class="text-button" type="button">Начать заново</button>
+          <p class="hint">Ответы сохраняются в этом браузере для этого сайта или локального файла. В другом браузере или на другом домене данные не синхронизируются.</p>
+          <p id="storage-status" class="error" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <details id="personal-link">
+      <summary>Подготовить персональную ссылку</summary>
+      <form id="personal-form" class="card personal-form">
+        <p id="personal-warning" class="hint">Информация попадёт в ссылку и будет видна каждому, кто её получит. Не указывайте конфиденциальные данные</p>
+        <p id="local-link-note" class="hint" hidden>Ссылка на локальный файл может не открыться на другом устройстве. Для внешней отправки разместите КП на доступном статическом хостинге.</p>
+        <div class="field">
+          <label for="personal-name">Имя или обращение</label>
+          <input id="personal-name" type="text" maxlength="120" autocomplete="off" aria-describedby="personal-warning">
+        </div>
+        <div class="field">
+          <label for="personal-context">Краткое описание задачи</label>
+          <input id="personal-context" type="text" maxlength="120" autocomplete="off" aria-describedby="personal-warning">
+        </div>
+        <button class="button secondary" type="submit">Создать ссылку</button>
+        <div id="personal-result" class="field" hidden>
+          <label for="personal-url">Персональная ссылка</label>
+          <input id="personal-url" type="text" readonly>
+          <button id="copy-link" class="button secondary" type="button">Скопировать ссылку</button>
+          <p id="copy-link-status" class="hint" role="status"></p>
+        </div>
+      </form>
+    </details>
+  </footer>
+</body>
+</html>
