@@ -4,7 +4,7 @@ const config = {
   // Telegram username без @, ссылки и пробелов.
   telegramUsername: '',
   // Утверждённые стартовые цены в рублях. null — цена уточняется.
-  prices: { diagnostic: null, project: null, support: null },
+  prices: { diagnostic: 50000, project: 50000, support: 50000 },
 };
 
 const tasks = {
@@ -32,14 +32,15 @@ const tasks = {
 
 const formats = {
   diagnostic: {
-    name: 'Диагностика финансов',
+    name: 'Финансовая диагностика бизнеса',
     purpose: 'Разобраться в текущей ситуации и определить приоритеты.',
     description: 'Изучение текущей финансовой картины, выявление основных вопросов и рекомендации по дальнейшим действиям. Результат: согласованное понимание приоритетов и возможных следующих шагов.',
   },
   project: {
-    name: 'Отдельный проект',
+    name: 'Проектная работа',
     purpose: 'Решить конкретную финансовую задачу.',
     description: 'Решение конкретной задачи: например, платёжный календарь, отчёт о движении денег, управленческая отчётность или финансовый план. Результат и объём согласуются под задачу.',
+    summary: 'Решение конкретной задачи: платёжный календарь, отчёт о движении денег, управленческая отчётность или финансовый план. Результат и объём согласуются под задачу.',
   },
   support: {
     name: 'Финансовый директор на аутсорсе',
@@ -48,44 +49,45 @@ const formats = {
   },
 };
 
-const directions = [
-  'Деньги и платежи',
-  'Прибыль и себестоимость',
-  'Управленческая отчётность',
-  'Финансовое планирование',
-  'Регулярное обсуждение решений с собственником',
-];
+const services = {
+  service_diagnostic: {
+    name: 'Финансовая диагностика бизнеса',
+    description: 'Комплексный анализ финансового состояния компании, выявление проблем и резервов повышения эффективности.',
+    result: 'Понимание текущей финансовой ситуации и перечень приоритетных мероприятий.',
+    action: 'Обсудить услугу',
+  },
+  service_project: {
+    name: 'Проектная работа',
+    description: 'Для компаний, которым необходимо решить комплексную финансовую задачу или внедрить систему управления финансами.',
+    items: ['Диагностика текущей ситуации', 'Согласование целей и объема работ', 'Разработка решения', 'Внедрение инструментов управления', 'Передача результатов заказчику'],
+    action: 'Обсудить проект',
+  },
+  service_support: {
+    name: 'Финансовый директор на аутсорсе',
+    description: 'Для компаний, которым необходим регулярный финансовый контроль и профессиональная поддержка собственника.',
+    items: ['Регулярный анализ финансовых результатов', 'Контроль управленческой отчетности', 'Финансовое планирование', 'Контроль денежных потоков', 'Рекомендации собственнику бизнеса'],
+    action: 'Обсудить сотрудничество',
+  },
+};
 
 const questions = [
   {
-    title: 'Готовы ли вы принимать непростые управленческие решения, если финансовые данные покажут убыточность направления или продукта?',
-    answers: ['Да, готов рассматривать изменения на основе данных.', 'Пока сложно сказать — хочу сначала разобраться в ситуации.'],
+    title: 'Готовы рассматривать изменения, если анализ покажет проблемы?',
+    answers: ['Да, готов(а) рассматривать изменения.', 'Готов(а) обсуждать, но решение зависит от ситуации.', 'Пока не готов(а).'],
     advice: 'На первой встрече определим, какие изменения вы готовы рассматривать и на какие показатели будете опираться при решении.',
     topic: 'решения на основе данных',
   },
   {
-    title: 'Сможет ли сотрудник вашей компании регулярно собирать и вносить необходимые финансовые данные?',
-    answers: ['Да, у нас есть такой сотрудник или мы готовы организовать эту работу.', 'Пока нет — нужна помощь в определении процесса.'],
+    title: 'Есть ли ответственный за своевременный сбор первичных данных?',
+    answers: ['Да, ответственный есть.', 'Нет, нужно организовать этот процесс.'],
     advice: 'Обсудим, какие данные понадобятся и кто сможет помогать с их сбором.',
     topic: 'сбор данных',
   },
   {
-    title: 'Понимаете ли вы, что финансовый директор помогает анализировать ситуацию и предлагает решения, а окончательные управленческие решения остаются за собственником?',
-    answers: ['Да, понимаю и готов участвовать в принятии решений.', 'Хочу подробнее обсудить распределение ответственности.'],
+    title: 'Понятно ли, что финансовый директор рекомендует, а решения принимает собственник или руководитель?',
+    answers: ['Да, понимаю.', 'Нужно обсудить, кто за что отвечает.'],
     advice: 'На встрече обсудим, какие задачи берёт на себя финансовый директор и какие решения остаются за вами.',
     topic: 'распределение ответственности',
-  },
-  {
-    title: 'Готовы ли вы обеспечить прозрачность финансовых операций бизнеса для специалиста, с которым заключите соглашение о конфиденциальности?',
-    answers: ['Да, готов предоставить необходимые данные.', 'Пока есть вопросы о доступах и конфиденциальности.'],
-    advice: 'До начала работы согласуем, какие данные нужны, кто получит к ним доступ и как будут защищены сведения о бизнесе.',
-    topic: 'доступы и конфиденциальность',
-  },
-  {
-    title: 'Готовы ли вы поддержать согласованные изменения в финансовых процессах и объяснить их значение команде?',
-    answers: ['Да, готов поддержать внедрение изменений.', 'Сначала хочу понять, какие изменения могут потребоваться.'],
-    advice: 'Сначала определим необходимые изменения и обсудим, как внедрять их с учётом загрузки сотрудников.',
-    topic: 'внедрение изменений',
   },
 ];
 
@@ -107,7 +109,6 @@ function emptyState() {
   return {
     task: '',
     format: '',
-    directions: directions.map(() => false),
     answers: questions.map(() => null),
     name: '',
     description: '',
@@ -126,14 +127,13 @@ function readState() {
     return {
       task: Object.hasOwn(tasks, saved.task) ? saved.task : '',
       format: Object.hasOwn(formats, saved.format) ? saved.format : '',
-      directions: defaults.directions.map((_, index) => saved.directions?.[index] === true),
       answers: defaults.answers.map((_, index) => {
         const answer = saved.answers?.[index];
-        return answer === 0 || answer === 1 ? answer : null;
+        return Number.isInteger(answer) && answer >= 0 && answer < questions[index].answers.length ? answer : null;
       }),
       name: textValue(saved.name),
       description: textValue(saved.description),
-      source: ['current', 'tariff', ...Object.keys(formats)].includes(saved.source) ? saved.source : 'current',
+      source: ['current', 'tariff', ...Object.keys(formats), ...Object.keys(services)].includes(saved.source) ? saved.source : 'current',
       manual: saved.manual === true,
       draft: textValue(saved.draft),
       draftBasis: textValue(saved.draftBasis),
@@ -184,7 +184,7 @@ function heading(tag, text) {
 function navigate(id) {
   const section = byId(id);
   if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
-  section.querySelector('h2').focus({ preventScroll: true });
+  section.querySelector('h2, h1, summary')?.focus({ preventScroll: true });
   section.scrollIntoView();
 }
 
@@ -211,41 +211,49 @@ const formatChoices = byId('format-choices');
 const serviceCards = byId('service-cards');
 Object.entries(formats).forEach(([key, format]) => {
   formatChoices.append(choice('format', key, format.name, { detail: format.purpose }));
+});
+Object.entries(services).forEach(([key, service]) => {
   const card = document.createElement('article');
   card.className = 'card service';
-  const price = heading('p', priceFor(key));
-  price.className = 'price';
-  const terms = heading('p', 'Состав и стоимость уточняются после обсуждения');
-  terms.className = 'hint';
-  const button = heading('button', 'Обсудить формат');
+  const button = heading('button', service.action);
   button.type = 'button';
   button.className = 'button secondary';
   button.dataset.service = key;
   button.addEventListener('click', () => startInquiry(key));
-  card.append(heading('h3', format.name), heading('p', format.description), price, terms, button);
+  card.append(heading('h3', service.name), heading('p', service.description));
+  if (service.result) {
+    const result = document.createElement('div');
+    result.className = 'service-result';
+    const label = heading('p', 'Результат для вас');
+    label.className = 'service-result-label';
+    const resultText = heading('p', service.result);
+    resultText.className = 'service-result-text';
+    result.append(label, resultText);
+    card.append(result);
+  }
+  if (service.items) {
+    const list = document.createElement('ul');
+    list.className = 'service-list';
+    service.items.forEach((item) => list.append(heading('li', item)));
+    card.append(list);
+  }
+  card.append(button);
   serviceCards.append(card);
-});
-
-const directionChoices = byId('direction-choices');
-directions.forEach((title, index) => {
-  directionChoices.append(choice('direction', index, title, { type: 'checkbox', className: 'compact' }));
 });
 
 const compatibilityQuestions = byId('compatibility-questions');
 questions.forEach(({ title, answers }, index) => {
+  const card = document.createElement('div');
+  card.className = 'question card';
   const group = document.createElement('fieldset');
-  group.className = 'question card';
   const legend = heading('legend', title);
   const choices = document.createElement('div');
   choices.className = 'answer-choices';
   answers.forEach((text, option) => choices.append(choice('question-' + index, option, text, { className: 'compact' })));
   group.append(legend, choices);
-  compatibilityQuestions.append(group);
+  card.append(group);
+  compatibilityQuestions.append(card);
 });
-
-function selectedDirections() {
-  return directions.filter((_, index) => state.directions[index]);
-}
 
 function showTask() {
   const advice = byId('task-advice');
@@ -256,13 +264,15 @@ function showTask() {
 function showTariff() {
   byId('clear-format').disabled = !state.format;
   byId('summary-format').textContent = state.format ? formats[state.format].name : 'Формат обсудим на встрече';
-  byId('summary-directions').textContent = selectedDirections().join(', ') || 'Направления обсудим на встрече';
+  const description = byId('summary-description');
+  description.hidden = !state.format;
+  description.textContent = state.format ? formats[state.format].summary || formats[state.format].description : '';
   byId('summary-price').textContent = state.format ? priceFor(state.format) : 'Стоимость уточняется';
 }
 
 function compatibilityTopics() {
   if (state.answers.includes(null)) return [];
-  return questions.filter((_, index) => state.answers[index] === 1);
+  return questions.filter((_, index) => state.answers[index] > 0);
 }
 
 function showCompatibility() {
@@ -272,6 +282,7 @@ function showCompatibility() {
   const announcement = byId('compatibility-announcement');
   result.replaceChildren();
   result.hidden = answered < questions.length;
+  byId('compatibility-prompt').hidden = !result.hidden;
   if (result.hidden) {
     announcement.textContent = '';
     return;
@@ -283,7 +294,7 @@ function showCompatibility() {
     for (const question of topics) list.append(heading('li', question.advice));
     result.append(heading('h3', 'Перед стартом стоит обсудить несколько вопросов'), list);
   } else {
-    result.append(heading('p', 'Вы готовы перейти к выбору формата работы. Подберите направления, которые актуальны для вашего бизнеса. Состав услуг уточним вместе на встрече'));
+    result.append(heading('p', 'Вы готовы перейти к выбору формата работы. Состав услуг уточним вместе на встрече'));
   }
   announcement.textContent = [...result.children].map((element) => element.innerText).join(' ');
 }
@@ -291,11 +302,10 @@ function showCompatibility() {
 function automaticMessage() {
   const fromService = Object.hasOwn(formats, state.source);
   const format = fromService ? state.source : state.format;
-  const chosenDirections = fromService ? [] : selectedDirections();
+  const formatName = services[state.source]?.name || (format ? formats[format].name : 'хочу обсудить');
   const lines = [
     'Здравствуйте! Меня интересуют услуги финансового директора',
-    'Формат: ' + (format ? formats[format].name : 'хочу обсудить'),
-    'Направления: ' + (chosenDirections.join(', ') || 'хочу обсудить'),
+    'Формат: ' + formatName,
   ];
   if (state.task) lines.push('Моя задача: ' + tasks[state.task][0]);
   if (state.name.trim()) lines.push('Имя: ' + state.name.trim());
@@ -333,7 +343,6 @@ function startInquiry(source) {
 function restoreControls() {
   taskChoices.querySelectorAll('input').forEach((input) => { input.checked = input.value === state.task; });
   formatChoices.querySelectorAll('input').forEach((input) => { input.checked = input.value === state.format; });
-  directionChoices.querySelectorAll('input').forEach((input, index) => { input.checked = state.directions[index]; });
   compatibilityQuestions.querySelectorAll('input').forEach((input) => {
     const index = Number(input.name.split('-')[1]);
     input.checked = state.answers[index] === Number(input.value);
@@ -356,7 +365,7 @@ taskChoices.addEventListener('change', (event) => {
 });
 byId('choose-format').addEventListener('click', () => {
   if (state.task) {
-    navigate('tariff');
+    navigate('services');
     return;
   }
   byId('task-error').textContent = 'Выберите задачу, чтобы продолжить';
@@ -373,13 +382,6 @@ byId('clear-format').addEventListener('click', () => {
   state.format = '';
   selection.checked = false;
   selection.focus();
-  showTariff();
-  showMessage();
-  saveState();
-});
-directionChoices.addEventListener('change', (event) => {
-  const input = event.target;
-  state.directions[Number(input.value)] = input.checked;
   showTariff();
   showMessage();
   saveState();
@@ -453,6 +455,17 @@ function readNumber(id) {
 function showCalculation() {
   const [revenue, inventory, receivables, payables, rate] = calcIds.map(readNumber);
   const potentialYield = calcModes.querySelector(':checked').value === 'yield';
+  const values = [revenue, inventory, receivables, payables, rate];
+  calcIds.forEach((id, index) => {
+    const slider = byId(id + '-slider');
+    const value = values[index];
+    if (id !== 'rate') slider.max = String(Math.max(50_000_000, Math.ceil((value || 0) / 50_000_000) * 50_000_000));
+    slider.value = String(value ?? 0);
+    slider.setAttribute('aria-valuetext', value === null
+      ? 'Значение не введено'
+      : id === 'rate' ? decimalNumber.format(value) + '%' : rubles(value));
+  });
+  byId('rate-slider').setAttribute('aria-label', potentialYield ? 'Изменить годовую доходность' : 'Изменить годовую ставку по кредиту');
   const rawCapital = [inventory, receivables, payables].includes(null) ? null : inventory + receivables - payables;
   const capital = rawCapital === null ? null : Math.max(0, rawCapital);
   const annual = capital === null || rate === null ? null : capital * Math.round(rate * 100) / 10_000;
@@ -477,6 +490,13 @@ function clearCalculator() {
 }
 
 calcIds.forEach((id) => byId(id).addEventListener('input', showCalculation));
+calcIds.forEach((id) => {
+  byId(id + '-slider').addEventListener('input', (event) => {
+    const value = Number(event.target.value);
+    byId(id).value = id === 'rate' ? String(value).replace('.', ',') : wholeNumber.format(value);
+    showCalculation();
+  });
+});
 calcModes.addEventListener('change', showCalculation);
 byId('fill-example').addEventListener('click', () => {
   const example = ['10 000 000', '2 000 000', '3 000 000', '1 000 000', '20'];
@@ -484,54 +504,6 @@ byId('fill-example').addEventListener('click', () => {
   showCalculation();
 });
 byId('clear-calculator').addEventListener('click', clearCalculator);
-
-const weeks = [
-  { inflow: 700_000, payments: 900_000 },
-  { inflow: 400_000, payments: 800_000 },
-  { inflow: 600_000, payments: 300_000 },
-];
-let nextOpening = 500_000;
-for (const week of weeks) {
-  week.opening = nextOpening;
-  week.closing = week.opening + week.inflow - week.payments;
-  nextOpening = week.closing;
-}
-
-const weekChoices = byId('week-choices');
-weeks.forEach((_, index) => {
-  weekChoices.append(choice('week', index, 'Неделя ' + (index + 1), { className: 'compact' }));
-});
-
-function showWeek(index) {
-  const { opening, inflow, payments, closing } = weeks[index];
-  const values = ['Неделя ' + (index + 1), rubles(opening), rubles(inflow), rubles(payments), rubles(closing)];
-  const headers = byId('calendar').querySelectorAll('th');
-  const cells = values.map((value, column) => {
-    const cell = document.createElement('td');
-    cell.setAttribute('role', 'cell');
-    const label = heading('span', headers[column].textContent);
-    label.className = 'mobile-table-label';
-    label.setAttribute('aria-hidden', 'true');
-    const shortfall = column === values.length - 1 && closing < 0;
-    const amount = heading('span', value + (shortfall ? ' · нехватка' : ''));
-    amount.className = shortfall ? 'calendar-value negative' : 'calendar-value';
-    cell.append(label, amount);
-    return cell;
-  });
-  byId('calendar-row').replaceChildren(...cells);
-  const note = byId('calendar-note');
-  note.classList.toggle('negative', closing < 0);
-  note.textContent = closing < 0
-    ? 'В примере прогнозируется нехватка ' + rubles(-closing) + '. Это сигнал заранее обсудить сроки поступлений и платежей'
-    : 'В примере расчётный остаток положительный. Платёжный календарь помогает видеть ситуацию заранее';
-}
-
-function resetWeek() {
-  weekChoices.querySelector('input').checked = true;
-  showWeek(0);
-}
-
-weekChoices.addEventListener('change', (event) => showWeek(Number(event.target.value)));
 
 const personalForm = byId('personal-form');
 const personalResult = byId('personal-result');
@@ -578,7 +550,6 @@ byId('reset').addEventListener('click', () => {
   }
   restoreControls();
   clearCalculator();
-  resetWeek();
   personalForm.reset();
   personalUrl.value = '';
   personalStatus.textContent = '';
@@ -588,5 +559,4 @@ byId('reset').addEventListener('click', () => {
 
 restoreControls();
 clearCalculator();
-resetWeek();
 showRecipient();

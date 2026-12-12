@@ -9,30 +9,34 @@
   <script defer src="script.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="wrap navigation" aria-label="Разделы предложения">
+  <nav class="site-nav" aria-label="Разделы предложения">
+    <div class="wrap navigation">
+      <a class="brand" href="#home"><span>CFO</span> <span class="brand-divider" aria-hidden="true"></span> <span>Елена Луценко</span></a>
       <a href="#task">Моя задача</a>
-      <a href="#services">Услуги и условия</a>
       <a href="#calculator">Калькулятор</a>
-      <a href="#calendar">Пример</a>
+      <a href="#services">Услуги и условия</a>
+      <a href="#tariff">Тарифы</a>
       <a href="#work">О работе</a>
       <a href="#contact" class="nav-contact">Связаться <span aria-hidden="true">↗</span></a>
-    </nav>
-  </header>
+    </div>
+  </nav>
 
   <main>
-    <section class="wrap hero" aria-labelledby="hero-title">
+    <section id="home" class="wrap hero" aria-labelledby="hero-title">
       <div id="recipient" class="recipient" hidden>
         <p id="recipient-name" class="recipient-name" hidden></p>
         <p id="recipient-context" hidden></p>
       </div>
       <div class="hero-layout">
         <div class="hero-copy">
-          <h1 id="hero-title">Финансы бизнеса <em>под контролем</em></h1>
+          <h1 id="hero-title" tabindex="-1">Финансы бизнеса <em>под контролем</em></h1>
           <p>Помогаю собственникам видеть финансовую картину бизнеса и принимать решения на основе цифр</p>
           <div class="actions">
-            <a class="button primary" href="#task">Разобраться с моей задачей <span aria-hidden="true">↓</span></a>
-            <a class="button secondary" href="#services">Посмотреть услуги и условия</a>
+            <a class="button primary" href="#services">Подобрать решение для бизнеса <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="credentials">
+            <div><strong>Более 20 лет</strong><span>профессионального опыта</span></div>
+            <div><strong>MBA по финансам, ICFM, DipIFR</strong><span>профессиональная квалификация</span></div>
           </div>
         </div>
         <div class="hero-art" aria-hidden="true">
@@ -75,57 +79,8 @@
       <div id="task-error" class="error" role="alert"></div>
     </section>
 
-    <section id="tariff" class="band" aria-labelledby="tariff-title">
-      <div class="wrap section">
-        <h2 id="tariff-title" tabindex="-1">Собери свой тариф</h2>
-        <div class="split">
-          <div>
-            <fieldset>
-              <legend>Предпочтительный формат</legend>
-              <div id="format-choices" class="stack"></div>
-              <button id="clear-format" class="text-button" type="button" disabled>Снять выбор формата</button>
-            </fieldset>
-            <fieldset class="directions">
-              <legend>Направления</legend>
-              <div id="direction-choices" class="stack"></div>
-            </fieldset>
-          </div>
-          <div class="card summary">
-            <div role="status">
-              <h3 id="summary-format">Формат обсудим на встрече</h3>
-              <p id="summary-directions">Направления обсудим на встрече</p>
-              <p id="summary-price" class="price">Стоимость уточняется</p>
-            </div>
-            <p class="muted">Окончательный состав и стоимость согласуем после обсуждения задач, масштаба бизнеса и необходимого объёма работы</p>
-            <button id="discuss-tariff" class="button primary" type="button">Обсудить в Telegram <span aria-hidden="true">↗</span></button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="services" class="wrap section" aria-labelledby="services-title">
-      <h2 id="services-title" tabindex="-1">Услуги и условия</h2>
-      <div id="service-cards" class="cards service-cards"></div>
-      <div class="section-links">
-        <a href="#tariff">Перейти к выбору тарифа</a>
-        <a href="#compatibility">Пройти проверку совместимости</a>
-      </div>
-    </section>
-
-    <section id="compatibility" class="band" aria-labelledby="compatibility-title">
-      <div class="wrap section">
-        <h2 id="compatibility-title" tabindex="-1">Готовы ли вы к работе с финансовым директором?</h2>
-        <p class="intro">Ответьте на пять вопросов, если хотите понять, что стоит обсудить на первой встрече</p>
-        <p id="progress" class="progress" role="status"></p>
-        <div id="compatibility-questions" class="stack"></div>
-        <div id="compatibility-announcement" class="sr-only" role="status"></div>
-        <div id="compatibility-result" class="card advice" hidden></div>
-        <a class="button secondary" href="#tariff">Перейти к выбору тарифа <span aria-hidden="true">↑</span></a>
-      </div>
-    </section>
-
     <section id="calculator" class="wrap section" aria-labelledby="calculator-title">
-      <h2 id="calculator-title" tabindex="-1">Финансовый калькулятор</h2>
+      <h2 id="calculator-title" tabindex="-1">Сколько денег связано в оборотном капитале?</h2>
       <p class="intro">Оцените, сколько денег связано в запасах и дебиторской задолженности с учётом финансирования от поставщиков.</p>
       <div class="split">
         <div class="card calculator-inputs">
@@ -133,21 +88,25 @@
             <div class="field">
               <label for="revenue">Среднемесячная выручка, ₽</label>
               <input id="revenue" type="text" inputmode="numeric" autocomplete="off" aria-describedby="revenue-error">
+              <input id="revenue-slider" class="calc-slider" type="range" min="0" max="50000000" step="1" value="0" aria-label="Изменить среднемесячную выручку">
               <p id="revenue-error" class="error" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="inventory">Запасы, ₽</label>
               <input id="inventory" type="text" inputmode="numeric" autocomplete="off" aria-describedby="inventory-error">
+              <input id="inventory-slider" class="calc-slider" type="range" min="0" max="50000000" step="1" value="0" aria-label="Изменить запасы">
               <p id="inventory-error" class="error" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="receivables">Дебиторская задолженность, ₽</label>
               <input id="receivables" type="text" inputmode="numeric" autocomplete="off" aria-describedby="receivables-error">
+              <input id="receivables-slider" class="calc-slider" type="range" min="0" max="50000000" step="1" value="0" aria-label="Изменить дебиторскую задолженность">
               <p id="receivables-error" class="error" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="payables">Кредиторская задолженность, ₽</label>
               <input id="payables" type="text" inputmode="numeric" autocomplete="off" aria-describedby="payables-note payables-error">
+              <input id="payables-slider" class="calc-slider" type="range" min="0" max="50000000" step="1" value="0" aria-label="Изменить кредиторскую задолженность">
               <p id="payables-error" class="error" aria-live="polite"></p>
             </div>
           </div>
@@ -162,6 +121,7 @@
           <div class="field">
             <label id="rate-label" for="rate">Годовая ставка по кредиту, %</label>
             <input id="rate" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rate-error">
+            <input id="rate-slider" class="calc-slider" type="range" min="0" max="100" step="0.01" value="0" aria-label="Изменить годовую ставку по кредиту">
             <p id="rate-error" class="error" aria-live="polite"></p>
           </div>
           <div class="actions">
@@ -190,31 +150,48 @@
       </div>
     </section>
 
-    <section id="calendar" class="band" aria-labelledby="calendar-title">
+    <section id="compatibility" class="band" aria-labelledby="compatibility-title">
       <div class="wrap section">
-        <h2 id="calendar-title" tabindex="-1">Как платёжный календарь помогает планировать деньги</h2>
-        <p class="intro">Учебный пример на вымышленных данных. Это не прогноз для вашего бизнеса</p>
-        <div class="card calendar-card">
-          <fieldset>
-            <legend class="sr-only">Выберите неделю</legend>
-            <div id="week-choices" class="week-choices"></div>
-          </fieldset>
-          <table class="calendar-table" role="table">
-            <caption class="sr-only">Платёжный календарь, суммы в рублях</caption>
-            <thead role="rowgroup">
-              <tr role="row">
-                <th scope="col" role="columnheader">Период</th>
-                <th scope="col" role="columnheader">Остаток на начало</th>
-                <th scope="col" role="columnheader">Ожидаемые поступления</th>
-                <th scope="col" role="columnheader">Планируемые платежи</th>
-                <th scope="col" role="columnheader">Расчётный остаток</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              <tr id="calendar-row" role="row"></tr>
-            </tbody>
-          </table>
-          <p id="calendar-note" class="calendar-note" role="status"></p>
+        <h2 id="compatibility-title" tabindex="-1">Готов ли ваш бизнес к системным финансовым изменениям?</h2>
+        <p class="intro">Ответьте на три вопроса, если хотите понять, что стоит обсудить на первой встрече</p>
+        <p id="progress" class="progress" role="status"></p>
+        <div id="compatibility-questions" class="stack"></div>
+        <div id="compatibility-announcement" class="sr-only" role="status"></div>
+        <p id="compatibility-prompt" class="advice">Ответьте на три вопроса, чтобы увидеть рекомендации.</p>
+        <div id="compatibility-result" class="card advice" hidden></div>
+        <a class="button secondary" href="#services">Перейти к выбору формата <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section id="services" class="wrap section" aria-labelledby="services-title">
+      <h2 id="services-title" tabindex="-1">Выберите удобный формат сотрудничества</h2>
+      <div id="service-cards" class="cards service-cards"></div>
+      <div class="section-links">
+        <a href="#tariff">Перейти к выбору тарифа</a>
+        <a href="#compatibility">Пройти проверку совместимости</a>
+      </div>
+    </section>
+
+    <section id="tariff" class="band" aria-labelledby="tariff-title">
+      <div class="wrap section">
+        <h2 id="tariff-title" tabindex="-1">Собери свой тариф</h2>
+        <div class="split">
+          <div>
+            <fieldset>
+              <legend>Предпочтительный формат</legend>
+              <div id="format-choices" class="stack"></div>
+              <button id="clear-format" class="text-button" type="button" disabled>Снять выбор формата</button>
+            </fieldset>
+          </div>
+          <div class="card summary">
+            <div role="status">
+              <h3 id="summary-format">Формат обсудим на встрече</h3>
+              <p id="summary-description" hidden></p>
+              <p id="summary-price" class="price">Стоимость уточняется</p>
+            </div>
+            <p class="muted">Окончательный состав и стоимость согласуем после обсуждения задач, масштаба бизнеса и необходимого объёма работы</p>
+            <button id="discuss-tariff" class="button primary" type="button">Обсудить <span aria-hidden="true">↗</span></button>
+          </div>
         </div>
       </div>
     </section>
@@ -240,7 +217,7 @@
 
     <section id="contact" class="band" aria-labelledby="contact-title">
       <div class="wrap section">
-        <h2 id="contact-title" tabindex="-1">Связь в Telegram</h2>
+        <h2 id="contact-title" tabindex="-1">Обратная связь</h2>
         <div class="split contact-layout">
           <div>
             <div class="field">
@@ -275,9 +252,7 @@
         </div>
       </div>
     </section>
-  </main>
-
-  <footer class="wrap footer">
+  <footer id="personal-page" class="wrap footer">
     <details id="personal-link">
       <summary>Подготовить персональную ссылку</summary>
       <form id="personal-form" class="card personal-form">
@@ -301,5 +276,6 @@
       </form>
     </details>
   </footer>
+  </main>
 </body>
 </html>
