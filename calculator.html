@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Финансовый калькулятор</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 1rem/1.55 system-ui, sans-serif;
+      color: #25211d;
+      background: #f5f2ed;
+      --muted: #645a4f;
+      --border: #d3c4b0;
+      --accent: #79501b;
+      --surface: #fffcf8;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 70rem; margin-inline: auto; padding: clamp(1rem, 5vw, 4rem); }
+    h1, h2, p { margin: 0; }
+    h1, h2 { font-family: Georgia, serif; font-weight: normal; line-height: 1.12; }
+    h1 { font-size: clamp(2.15rem, 5vw, 4rem); }
+    h2 { font-size: 1.75rem; }
+    header p { max-width: 46rem; margin-top: 1rem; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+    .panel { min-width: 0; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: 1rem; }
+    .fields { background: var(--surface); display: grid; gap: 1rem; }
+    .field { display: grid; gap: .3rem; }
+    label { font-weight: 650; }
+    input, button { font: inherit; }
+    input[type="text"] { width: 100%; padding: .65rem .8rem; background: #fff; color: inherit; border: 1px solid #9c8c78; border-radius: .5rem; }
+    input[aria-invalid="true"] { border-color: #9c3527; }
+    .modes { min-width: 0; margin: 0; padding: .35rem .75rem .65rem; border: 1px solid var(--border); border-radius: .5rem; }
+    .modes legend { padding-inline: .25rem; font-weight: 650; }
+    .modes label { display: flex; align-items: flex-start; gap: .55rem; padding-block: .3rem; font-weight: normal; cursor: pointer; }
+    .modes input { flex: 0 0 auto; margin: .35em 0 0; accent-color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    small, .note { color: var(--muted); font-size: .9rem; }
+    .error { color: #9c3527; }
+    .error:empty, .note:empty { display: none; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+    button { cursor: pointer; min-height: 2.75rem; padding: .5rem .85rem; border: 1px solid var(--accent); border-radius: .5rem; color: #fff; background: var(--accent); }
+    button.secondary { color: var(--accent); background: transparent; }
+    .results { background: linear-gradient(145deg, #f8f2e7, #efe3d0); }
+    dl { margin: 1rem 0; }
+    dl div { padding: .85rem 0; border-top: 1px solid var(--border); }
+    dd { margin: .2rem 0 0; font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .note + .note { margin-top: .55rem; }
+    .privacy { margin-top: 1rem; }
+    @media (max-width: 44rem) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Финансовый калькулятор</h1>
+      <p>Оцените, сколько денег связано в запасах и дебиторской задолженности. Выберите, что рассчитать за год: стоимость финансирования или потенциальный доход от высвобожденных средств.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel fields" aria-label="Исходные данные">
+        <div class="field">
+          <label for="revenue">Среднемесячная выручка, ₽</label>
+          <input id="revenue" type="text" inputmode="numeric" autocomplete="off" aria-describedby="revenue-error">
+          <small class="error" id="revenue-error"></small>
+        </div>
+        <div class="field">
+          <label for="inventory">Запасы, ₽</label>
+          <input id="inventory" type="text" inputmode="numeric" autocomplete="off" aria-describedby="inventory-error">
+          <small class="error" id="inventory-error"></small>
+        </div>
+        <div class="field">
+          <label for="receivables">Дебиторская задолженность, ₽</label>
+          <input id="receivables" type="text" inputmode="numeric" autocomplete="off" aria-describedby="receivables-error">
+          <small class="error" id="receivables-error"></small>
+        </div>
+        <div class="field">
+          <label for="payables">Кредиторская задолженность, ₽</label>
+          <input id="payables" type="text" inputmode="numeric" autocomplete="off" aria-describedby="payables-help payables-error">
+          <small id="payables-help">Укажите беспроцентную отсрочку от поставщиков без просрочек, штрафов и потери скидок.</small>
+          <small class="error" id="payables-error"></small>
+        </div>
+        <fieldset class="modes">
+          <legend>Режим оценки</legend>
+          <label><input id="mode-funding" type="radio" name="estimate-mode" value="funding" checked> Стоимость привлечённого финансирования</label>
+          <label><input id="mode-return" type="radio" name="estimate-mode" value="return"> Потенциальная доходность высвобожденных средств</label>
+        </fieldset>
+        <div class="field">
+          <label for="rate" id="rate-label">Годовая ставка по кредиту, %</label>
+          <input id="rate" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rate-error">
+          <small class="error" id="rate-error"></small>
+        </div>
+        <div class="actions">
+          <button type="button" id="example">Заполнить пример</button>
+          <button type="button" class="secondary" id="clear">Очистить</button>
+        </div>
+      </section>
+
+      <section class="panel results" aria-labelledby="results-title">
+        <h2 id="results-title">Результаты</h2>
+        <div aria-live="polite">
+          <dl>
+            <div><dt>Связанный капитал</dt><dd id="capital">—</dd></div>
+            <div><dt id="annual-label">Ориентировочная стоимость финансирования</dt><dd id="annual">—</dd></div>
+            <div><dt>Доля от среднемесячной выручки</dt><dd id="share">—</dd></div>
+          </dl>
+          <p class="note" id="capital-note"></p>
+          <p class="note" id="annual-note"></p>
+          <p class="note" id="share-note"></p>
+        </div>
+        <p class="note privacy">Расчёт выполняется в браузере. Введённые данные не отправляются и не сохраняются.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const example = {
+      revenue: '10 000 000',
+      inventory: '2 000 000',
+      receivables: '3 000 000',
+      payables: '1 000 000',
+      rate: '20',
+    };
+    const currency = new Intl.NumberFormat('ru-RU', {
+      style: 'currency', currency: 'RUB', maximumFractionDigits: 0,
+    });
+    const percent = new Intl.NumberFormat('ru-RU', {
+      style: 'percent', maximumFractionDigits: 2,
+    });
+
+    function readValue(id) {
+      const field = byId(id);
+      const isRate = id === 'rate';
+      const text = field.value.trim();
+      const normalized = isRate ? text.replace(',', '.') : text.replace(/[ \u00a0\u202f]/g, '');
+      const pattern = isRate ? /^\d+(?:\.\d{1,2})?$/ : /^\d+$/;
+      const value = Number(normalized);
+      const valid = pattern.test(normalized) && value <= (isRate ? 100 : 1_000_000_000);
+      const invalid = text !== '' && !valid;
+      const error = isRate
+        ? 'Введите ставку от 0 до 100% с максимум двумя знаками после запятой.'
+        : 'Введите целую сумму от 0 до 1 000 000 000 ₽.';
+
+      field.setAttribute('aria-invalid', String(invalid));
+      byId(id + '-error').textContent = invalid ? error : '';
+      return valid ? value : null;
+    }
+
+    function updateResults() {
+      const returnMode = byId('mode-return').checked;
+      const revenue = readValue('revenue');
+      const inventory = readValue('inventory');
+      const receivables = readValue('receivables');
+      const payables = readValue('payables');
+      const rate = readValue('rate');
+      const complete = [inventory, receivables, payables].every((value) => value !== null);
+      const balance = complete ? inventory + receivables - payables : null;
+      const capital = complete ? Math.max(0, balance) : null;
+      const annual = capital !== null && rate !== null ? capital * rate / 100 : null;
+      const share = capital !== null && revenue > 0 ? capital / revenue : null;
+
+      byId('rate-label').textContent = returnMode ? 'Годовая доходность, %' : 'Годовая ставка по кредиту, %';
+      byId('annual-label').textContent = returnMode
+        ? 'Потенциальный доход при высвобождении средств' : 'Ориентировочная стоимость финансирования';
+      byId('capital').textContent = capital === null ? '—' : currency.format(capital);
+      byId('annual').textContent = annual === null ? '—' : currency.format(annual) + ' в год';
+      byId('share').textContent = share === null ? '—' : percent.format(share);
+
+      let capitalNote = '';
+      if (!complete) {
+        capitalNote = 'Для расчёта укажите запасы, дебиторскую и кредиторскую задолженность. Если показателя нет, введите 0.';
+      } else if (balance < 0) {
+        capitalNote = 'Кредиторская задолженность превышает запасы и дебиторскую задолженность. Связанный капитал в этой модели равен нулю.';
+      }
+
+      byId('capital-note').textContent = capitalNote;
+      byId('annual-note').textContent = returnMode
+        ? 'Оценка предполагает, что всю сумму удастся высвободить и использовать в течение года по указанной доходности.'
+        : 'Оценка предполагает финансирование всей суммы в течение года без комиссий и погашений.';
+      byId('share-note').textContent = capital !== null && !(revenue > 0)
+        ? 'Для расчёта доли укажите выручку больше нуля.' : '';
+    }
+
+    function fillFields(values) {
+      for (const id of Object.keys(example)) {
+        byId(id).value = values[id] ?? '';
+      }
+      updateResults();
+    }
+
+    for (const id of Object.keys(example)) {
+      byId(id).addEventListener('input', updateResults);
+    }
+    byId('mode-funding').addEventListener('change', updateResults);
+    byId('mode-return').addEventListener('change', updateResults);
+    byId('example').addEventListener('click', () => fillFields(example));
+    byId('clear').addEventListener('click', () => {
+      byId('mode-funding').checked = true;
+      fillFields({});
+    });
+    byId('mode-funding').checked = true;
+    fillFields({});
+  </script>
+</body>
+</html>
