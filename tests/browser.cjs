@@ -703,6 +703,29 @@ async function tests(suite, browser, url) {
     assert.equal(await active(page), 'services-title');
   }));
 
+  await suite.test('mobile menu has a brand row and two rows of three links', () => scenario(browser, url, async (page) => {
+    const menu = page.locator('.navigation');
+    for (const width of [320, 390, 680]) {
+      await page.setViewportSize({ width, height: 800 });
+      const rows = await menu.locator('a').evaluateAll((links) => {
+        const byTop = new Map();
+        for (const link of links) {
+          const top = link.getBoundingClientRect().top;
+          if (!byTop.has(top)) byTop.set(top, []);
+          byTop.get(top).push(link.hash);
+        }
+        return [...byTop.values()];
+      });
+      assert.deepEqual(rows, [['#home'], ['#task', '#calculator', '#services'], ['#tariff', '#work', '#contact']]);
+    }
+    await click(page, 'nav a[href="#task"]');
+    assert.equal(await active(page), 'task-title');
+    await click(page, 'nav a[href="#tariff"]');
+    assert.equal(await active(page), 'tariff-title');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    assert.equal(await menu.evaluate((element) => getComputedStyle(element).display), 'flex');
+  }));
+
   await suite.test('4 — responsive widths, keyboard, semantic names, contrast and reduced motion', () => scenario(browser, url, async (page) => {
     await page.keyboard.press('Tab');
     assert.equal(normalize(await page.evaluate(() => document.activeElement.textContent)), 'CFO Елена Луценко');
