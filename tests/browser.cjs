@@ -62,7 +62,7 @@ function patchConfig(username, prices) {
   const patched = script.replace("telegramUsername: '',", 'telegramUsername: ' + JSON.stringify(username) + ',')
     .replace('prices: { diagnostic: 50000, project: 50000, support: 50000 },', 'prices: ' + JSON.stringify(prices) + ',');
   assert.notEqual(patched, script);
-  return (context) => context.route('**/script.js', (route) =>
+  return (context) => context.route((url) => url.pathname.endsWith('/script.js'), (route) =>
     route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: patched }));
 }
 
@@ -200,6 +200,29 @@ async function tests(suite, browser, url) {
     assert.equal(await page.locator('#inventory').inputValue(), '1');
     assert.equal(await text(page, '#capital-value'), '1 ₽');
   }, { viewport: { width: 1366, height: 768 } }));
+
+  await suite.test('calculator updates the revenue share and financing cost independently', () => scenario(browser, url, async (page) => {
+    await page.locator('#revenue-slider').fill('10535910');
+    await page.locator('#inventory-slider').fill('9532923');
+    await page.locator('#receivables-slider').fill('10535910');
+    assert.equal(await page.locator('#payables').inputValue(), '');
+    assert.equal(await text(page, '#capital-value'), '20 068 833 ₽');
+    assert.equal(await text(page, '#share-value'), '190,48%');
+    assert.equal(await text(page, '#annual-value'), '—');
+
+    await page.locator('#revenue').fill('21 071 820');
+    assert.equal(await text(page, '#share-value'), '95,24%');
+    await page.locator('#rate').fill('20');
+    assert.equal(await text(page, '#annual-value'), '4 013 767 ₽ в год');
+    await page.locator('#rate-slider').fill('15.5');
+    assert.equal(await text(page, '#annual-value'), '3 110 669 ₽ в год');
+    assert.equal(await text(page, '#share-value'), '95,24%');
+
+    await page.locator('#revenue-slider').fill('10535910');
+    assert.equal(await text(page, '#share-value'), '190,48%');
+    assert.equal(await text(page, '#annual-value'), '3 110 669 ₽ в год');
+    assert.equal(await text(page, '#capital-value'), '20 068 833 ₽');
+  }));
 
   await suite.test('calculator shows capital as soon as either asset is entered', async () => {
     const standalone = pathToFileURL(join(root, 'calculator.html')).href;
