@@ -146,6 +146,7 @@
 
       field.setAttribute('aria-invalid', String(invalid));
       byId(id + '-error').textContent = invalid ? error : '';
+      if (!text) return undefined;
       return valid ? value : null;
     }
 
@@ -156,10 +157,11 @@
       const receivables = readValue('receivables');
       const payables = readValue('payables');
       const rate = readValue('rate');
-      const complete = [inventory, receivables, payables].every((value) => value !== null);
-      const balance = complete ? inventory + receivables - payables : null;
-      const capital = complete ? Math.max(0, balance) : null;
-      const annual = capital !== null && rate !== null ? capital * rate / 100 : null;
+      const capitalInputs = [inventory, receivables, payables];
+      const canCalculateCapital = (inventory !== undefined || receivables !== undefined) && !capitalInputs.includes(null);
+      const balance = canCalculateCapital ? (inventory ?? 0) + (receivables ?? 0) - (payables ?? 0) : null;
+      const capital = balance === null ? null : Math.max(0, balance);
+      const annual = capital !== null && rate != null ? capital * rate / 100 : null;
       const share = capital !== null && revenue > 0 ? capital / revenue : null;
 
       byId('rate-label').textContent = returnMode ? 'Годовая доходность, %' : 'Годовая ставка по кредиту, %';
@@ -169,14 +171,12 @@
       byId('annual').textContent = annual === null ? '—' : currency.format(annual) + ' в год';
       byId('share').textContent = share === null ? '—' : percent.format(share);
 
-      let capitalNote = '';
-      if (!complete) {
-        capitalNote = 'Для расчёта укажите запасы, дебиторскую и кредиторскую задолженность. Если показателя нет, введите 0.';
-      } else if (balance < 0) {
-        capitalNote = 'Кредиторская задолженность превышает запасы и дебиторскую задолженность. Связанный капитал в этой модели равен нулю.';
-      }
-
-      byId('capital-note').textContent = capitalNote;
+      const partialCapital = canCalculateCapital && capitalInputs.includes(undefined);
+      byId('capital-note').textContent = [
+        inventory === undefined && receivables === undefined ? 'Для расчёта укажите запасы или дебиторскую задолженность.' : '',
+        partialCapital ? 'Пустые поля запасов и задолженности в расчёте приняты за ноль.' : '',
+        balance < 0 ? 'Кредиторская задолженность превышает запасы и дебиторскую задолженность. Связанный капитал в этой модели равен нулю.' : '',
+      ].filter(Boolean).join(' ');
       byId('annual-note').textContent = returnMode
         ? 'Оценка предполагает, что всю сумму удастся высвободить и использовать в течение года по указанной доходности.'
         : 'Оценка предполагает финансирование всей суммы в течение года без комиссий и погашений.';

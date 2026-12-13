@@ -485,7 +485,8 @@ function readNumber(id) {
     ? 'Укажите ставку от 0 до 100% с максимум двумя знаками после запятой или точки.'
     : 'Укажите целую сумму от 0 до 1 000 000 000 ₽, с пробелами между разрядами или без них.';
   byId(id + '-error').textContent = invalid ? error : '';
-  return !raw || invalid ? null : value;
+  if (!raw) return undefined;
+  return invalid ? null : value;
 }
 
 function showCalculation() {
@@ -497,14 +498,16 @@ function showCalculation() {
     const value = values[index];
     if (id !== 'rate') slider.max = String(Math.max(50_000_000, Math.ceil((value || 0) / 50_000_000) * 50_000_000));
     slider.value = String(value ?? 0);
-    slider.setAttribute('aria-valuetext', value === null
+    slider.setAttribute('aria-valuetext', value == null
       ? 'Значение не введено'
       : id === 'rate' ? decimalNumber.format(value) + '%' : rubles(value));
   });
   byId('rate-slider').setAttribute('aria-label', potentialYield ? 'Изменить годовую доходность' : 'Изменить годовую ставку по кредиту');
-  const rawCapital = [inventory, receivables, payables].includes(null) ? null : inventory + receivables - payables;
+  const capitalInputs = [inventory, receivables, payables];
+  const canCalculateCapital = (inventory !== undefined || receivables !== undefined) && !capitalInputs.includes(null);
+  const rawCapital = canCalculateCapital ? (inventory ?? 0) + (receivables ?? 0) - (payables ?? 0) : null;
   const capital = rawCapital === null ? null : Math.max(0, rawCapital);
-  const annual = capital === null || rate === null ? null : capital * Math.round(rate * 100) / 10_000;
+  const annual = capital === null || rate == null ? null : capital * Math.round(rate * 100) / 10_000;
   const share = capital === null || !revenue ? null : capital / revenue * 100;
 
   byId('rate-label').textContent = potentialYield ? 'Годовая доходность, %' : 'Годовая ставка по кредиту, %';
@@ -512,7 +515,13 @@ function showCalculation() {
   byId('annual-note').textContent = potentialYield
     ? 'Всю сумму удаётся высвободить и использовать в течение года по указанной доходности.'
     : 'Вся сумма финансируется в течение года без учёта комиссий и погашений.';
-  byId('capital-note').hidden = !(rawCapital < 0);
+  const capitalNote = byId('capital-note');
+  const partialCapital = canCalculateCapital && capitalInputs.includes(undefined);
+  capitalNote.textContent = [
+    partialCapital ? 'Пустые поля запасов и задолженности в расчёте приняты за ноль.' : '',
+    rawCapital < 0 ? 'Кредиторская задолженность превышает сумму запасов и дебиторской задолженности, поэтому связанный капитал равен нулю.' : '',
+  ].filter(Boolean).join(' ');
+  capitalNote.hidden = !capitalNote.textContent;
   byId('capital-value').textContent = capital === null ? '—' : rubles(capital);
   byId('annual-value').textContent = annual === null ? '—' : rubles(annual) + ' в год';
   byId('share-result').hidden = share === null;

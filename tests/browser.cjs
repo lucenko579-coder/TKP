@@ -198,7 +198,36 @@ async function tests(suite, browser, url) {
     await page.locator('#inventory-slider').focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#inventory').inputValue(), '1');
+    assert.equal(await text(page, '#capital-value'), '1 ₽');
   }, { viewport: { width: 1366, height: 768 } }));
+
+  await suite.test('calculator shows capital as soon as either asset is entered', async () => {
+    const standalone = pathToFileURL(join(root, 'calculator.html')).href;
+    for (const [calculatorUrl, capital, annual] of [
+      [url, '#capital-value', '#annual-value'],
+      [standalone, '#capital', '#annual'],
+    ]) {
+      await scenario(browser, calculatorUrl, async (page) => {
+        await page.locator('#revenue').fill('6452789');
+        assert.equal(await text(page, capital), '—');
+        await page.locator('#inventory').fill('4283436');
+        assert.equal(await text(page, capital), '4 283 436 ₽');
+        assert.equal(await text(page, annual), '—');
+        assert.match(await text(page, '#capital-note'), /приняты за ноль/);
+        await page.locator('#inventory').fill('');
+        await page.locator('#receivables').fill('3000000');
+        assert.equal(await text(page, capital), '3 000 000 ₽');
+        await page.locator('#payables').fill('1000000');
+        assert.equal(await text(page, capital), '2 000 000 ₽');
+        await page.locator('#rate').fill('20');
+        assert.equal(await text(page, annual), '400 000 ₽ в год');
+        await page.locator('#payables').fill('-1');
+        assert.equal(await page.locator('#payables').getAttribute('aria-invalid'), 'true');
+        assert.equal(await text(page, capital), '—');
+        assert.equal(await text(page, annual), '—');
+      });
+    }
+  });
 
   await suite.test('1 — navigation, five tasks, focus and optional tariff', () => scenario(browser, url, async (page) => {
     assert.equal(await page.locator('.hero-art img').evaluate((image) => image.complete && image.naturalWidth === 1536), true);
@@ -598,9 +627,10 @@ async function tests(suite, browser, url) {
     assert.equal(await page.locator('#capital-note').isVisible(), true);
     await page.locator('#inventory').fill('');
     assert.equal(await page.locator('#inventory').getAttribute('aria-invalid'), 'false');
-    assert.equal(await text(page, '#capital-value'), '—');
+    assert.equal(await text(page, '#capital-value'), '0 ₽');
     await page.locator('#inventory').fill('1000000001');
     assert.equal(await page.locator('#inventory').getAttribute('aria-invalid'), 'true');
+    assert.equal(await text(page, '#capital-value'), '—');
     await page.locator('#inventory').fill('1\u202f000\u00a0000 000');
     assert.equal(await page.locator('#inventory').getAttribute('aria-invalid'), 'false');
     await page.locator('#inventory').fill('703');
