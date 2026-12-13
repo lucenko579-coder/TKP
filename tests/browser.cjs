@@ -9,7 +9,7 @@ const { test } = require('node:test');
 const root = resolve(__dirname, '..');
 const browserModule = process.env.TKP_PLAYWRIGHT_PATH || 'playwright';
 const { chromium } = require(browserModule);
-const typeByFile = { 'index.html': 'text/html', 'script.js': 'text/javascript', 'style.css': 'text/css' };
+const typeByFile = { 'index.html': 'text/html', 'script.js': 'text/javascript', 'style.css': 'text/css', 'hero-finance-transparent.png': 'image/png' };
 const script = readFileSync(join(root, 'script.js'), 'utf8');
 const storageKey = 'finance-proposal:v1';
 const browserPaths = [
@@ -201,6 +201,7 @@ async function tests(suite, browser, url) {
   }, { viewport: { width: 1366, height: 768 } }));
 
   await suite.test('1 — navigation, five tasks, focus and optional tariff', () => scenario(browser, url, async (page) => {
+    assert.equal(await page.locator('.hero-art img').evaluate((image) => image.complete && image.naturalWidth === 1536), true);
     assert.match(await draft(page), /Формат: хочу обсудить/);
     assert.doesNotMatch(await draft(page), /Направления:/);
     assert.equal(await page.locator('.brand-divider').getAttribute('aria-hidden'), 'true');
@@ -223,11 +224,11 @@ async function tests(suite, browser, url) {
     assert.equal(await text(page, '#task-error'), 'Выберите задачу, чтобы продолжить');
     assert.equal(await page.evaluate(() => document.activeElement.name), 'task');
     const expected = {
-      money: /анализа движения денег и платёжного календаря/,
+      money: /платёжный календарь покажет/i,
       profit: /из чего складывается прибыль/,
-      reports: /управленческую отчётность/,
-      planning: /финансовый план/,
-      unknown: /начать с диагностики/,
+      reports: /настроим управленческие отчёты/,
+      planning: /финансовый план поможет/i,
+      unknown: /начнём с диагностики/i,
     };
     for (const [id, advice] of Object.entries(expected)) {
       await check(page, 'task', id);
@@ -314,7 +315,8 @@ async function tests(suite, browser, url) {
       const card = page.locator('#service-cards article').filter({ has: page.locator('[data-service="' + key + '"]') });
       assert.equal(normalize(await card.locator('h3').textContent()), name);
       assert.equal(await card.locator('.price').count(), 0);
-      assert.equal(normalize(await card.locator('button').textContent()), action);
+      assert.equal(normalize(await card.locator('button').innerText()), action + ' ↗');
+      assert.equal(await card.locator('button span').getAttribute('aria-hidden'), 'true');
       await card.locator('button').click();
       assert.ok((await draft(page)).includes('Формат: ' + name));
       await page.reload();
@@ -323,6 +325,64 @@ async function tests(suite, browser, url) {
     assert.equal(await page.locator('.service-result-label').textContent(), 'Результат для вас');
     assert.equal(await page.locator('.service-list li').count(), 10);
   }));
+
+  await suite.test('service card selection and inquiry buttons', () => scenario(browser, url, async (page) => {
+    const cards = page.locator('#service-cards article');
+    const first = page.locator('#service_diagnostic-selection');
+    const project = page.locator('#service_project-selection');
+    const support = page.locator('#service_support-selection');
+    assert.equal(await page.locator('input[name="service-selection"]:checked').count(), 0);
+    for (const card of await cards.all()) {
+      assert.equal(await card.locator('button').evaluate((button) => getComputedStyle(button).backgroundColor), 'rgb(114, 74, 19)');
+    }
+    await cards.nth(1).locator('.service-select').click({ position: { x: 10, y: 10 } });
+    assert.equal(await project.isChecked(), true);
+    await page.waitForFunction(() => getComputedStyle(document.querySelectorAll('#service-cards article')[1]).backgroundColor === 'rgb(245, 233, 215)');
+    assert.equal(await cards.nth(1).evaluate((card) => getComputedStyle(card).backgroundColor), 'rgb(245, 233, 215)');
+    assert.equal(await page.locator('input[name="service-selection"]:checked').count(), 1);
+    assert.doesNotMatch(await draft(page), /Проектная работа/);
+    await page.reload();
+    assert.equal(await project.isChecked(), true);
+    await first.focus();
+    await page.keyboard.press('Space');
+    assert.equal(await first.isChecked(), true);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await project.isChecked(), true);
+    await page.locator('[data-service="service_support"]').click();
+    assert.equal(await support.isChecked(), true);
+    assert.match(await draft(page), /Формат: Финансовый директор на аутсорсе/);
+    await page.reload();
+    assert.equal(await support.isChecked(), true);
+    page.once('dialog', (dialog) => dialog.accept());
+    await click(page, '#reset');
+    assert.equal(await page.locator('input[name="service-selection"]:checked').count(), 0);
+  }));
+
+  await suite.test('clicks on service card text, lists and edges select the card', () => scenario(browser, url, async (page) => {
+    await click(page, 'nav a[href="#services"]');
+    const cards = page.locator('#service-cards article');
+    const points = [
+      [0, 'h3', 'service_diagnostic'],
+      [1, 'h3', 'service_project'],
+      [2, 'p', 'service_support'],
+      [0, '.service-result-label', 'service_diagnostic'],
+      [1, '.service-list li', 'service_project'],
+      [0, '.service-result-text', 'service_diagnostic'],
+      [2, '.service-list li', 'service_support'],
+    ];
+    for (const [index, selector, expected] of points) {
+      const box = await cards.nth(index).locator(selector).first().boundingBox();
+      assert.ok(box);
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      assert.equal(await page.locator('input[name="service-selection"]:checked').inputValue(), expected);
+    }
+    const firstBox = await cards.first().boundingBox();
+    await page.mouse.click(firstBox.x + 3, firstBox.y + 3);
+    assert.equal(await page.locator('input[name="service-selection"]:checked').inputValue(), 'service_diagnostic');
+    await page.locator('[data-service="service_project"]').click();
+    assert.equal(await active(page), 'contact-title');
+    assert.match(await draft(page), /Формат: Проектная работа/);
+  }, { viewport: { width: 1366, height: 900 } }));
 
   await suite.test('service dividers and buttons align on desktop', () => scenario(browser, url, async (page) => {
     for (const width of [1024, 1366, 1440, 1920]) {
@@ -459,6 +519,40 @@ async function tests(suite, browser, url) {
     assert.equal(await page.locator('#compatibility-result').isVisible(), false);
   }));
 
+  await suite.test('feedback contact is included, saved, editable and reset', () => scenario(browser, url, async (page) => {
+    const button = page.locator('#compatibility a[href="#services"]');
+    assert.equal(await button.evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(114, 74, 19)');
+    assert.equal(await page.locator('#contact-details').getAttribute('placeholder'), 'Телефон, email или контакт в мессенджере');
+    assert.equal(await page.locator('#contact-details').evaluate((element) => element.required), false);
+    assert.doesNotMatch(await draft(page), /Контакт для обратной связи:/);
+    await page.locator('#contact-name').fill('Посетитель');
+    for (const contact of ['+7 999 123-45-67', 'client@example.com', '@client']) {
+      await page.locator('#contact-details').fill(contact);
+      assert.ok((await draft(page)).includes('Контакт для обратной связи: ' + contact));
+    }
+    await page.reload();
+    assert.equal(await page.locator('#contact-details').inputValue(), '@client');
+    assert.match(await draft(page), /Имя: Посетитель\nКонтакт для обратной связи: @client/);
+    await page.locator('#message').fill('Мой ручной текст');
+    await page.locator('#contact-details').fill('client@example.com');
+    assert.equal(await draft(page), 'Мой ручной текст');
+    assert.equal(await page.locator('#refresh-message').isVisible(), true);
+    await page.reload();
+    assert.equal(await page.locator('#contact-details').inputValue(), 'client@example.com');
+    assert.equal(await draft(page), 'Мой ручной текст');
+    await click(page, '#refresh-message');
+    const visible = await draft(page);
+    assert.match(visible, /Контакт для обратной связи: client@example.com/);
+    assert.equal(new URL(await page.locator('#open-telegram').getAttribute('href')).searchParams.get('text'), visible);
+    await click(page, '#copy-message');
+    await page.getByText('Текст скопирован.', { exact: true }).waitFor();
+    assert.equal((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'), visible);
+    page.once('dialog', (dialog) => dialog.accept());
+    await click(page, '#reset');
+    assert.equal(await page.locator('#contact-details').inputValue(), '');
+    assert.doesNotMatch(await draft(page), /Контакт для обратной связи:/);
+  }, { permissions: ['clipboard-read', 'clipboard-write'] }, patchConfig('test_finance', { diagnostic: 50000, project: 50000, support: 50000 })));
+
   await suite.test('2 — restores previous five-question answers and preserves the manual draft', () => scenario(browser, url, async (page) => {
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
       answers: [1, 0, 0, 1, 0], manual: true, draft: 'Мой текст', source: 'current',
@@ -545,11 +639,13 @@ async function tests(suite, browser, url) {
     const expected = ['home', 'task', 'calculator', 'compatibility', 'services', 'tariff', 'work', 'contact'];
     assert.deepEqual(await page.locator('main > section').evaluateAll((sections) => sections.map((section) => section.id)), expected);
     assert.equal(await page.locator('h1').evaluate((element) => getComputedStyle(element).fontFamily.includes('Georgia')), true);
+    assert.equal(await page.locator('.hero-art img').evaluate((image) => image.complete && image.naturalWidth === 1536), true);
+    assert.equal(await page.locator('.hero-art').evaluate((element) => getComputedStyle(element).borderTopStyle), 'none');
     assert.equal(await page.locator('#telegram-placeholder').isVisible(), true);
     await click(page, 'nav a[href="#task"]');
     await check(page, 'task', 'money');
     await page.reload();
-    assert.match(await draft(page), /Сложно планировать платежи/);
+    assert.match(await draft(page), /Спланировать платежи/);
     await click(page, '#choose-format');
     assert.equal(await active(page), 'services-title');
   }));
@@ -590,7 +686,6 @@ async function tests(suite, browser, url) {
       [error, paper, 4.5], [action, selected, 4.5], [action, surface, 4.5], [control, surface, 3],
     ]) assert.ok(contrast(luminance(foreground), luminance(background)) >= minimum);
     await page.goto(url + '?client=' + 'Я'.repeat(120) + '&context=' + 'Ш'.repeat(120));
-    await click(page, '#personal-link summary');
     for (const width of [320, 360, 419, 420, 680, 681, 768, 850, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'viewport: ' + width);
@@ -603,66 +698,24 @@ async function tests(suite, browser, url) {
     await check(page, 'task', 'money');
     await click(page, '#discuss-tariff');
     await click(page, '#fill-example');
-    await click(page, '#personal-link summary');
-    await click(page, '#personal-form button[type=submit]');
     assert.deepEqual(requests, []);
   }));
 
-  await suite.test('5 — personal link, text-only output, limit, isolation and real copy', () => scenario(browser, url + '?client=Старое&extra=123', async (page, context) => {
-    const name = 'Мария + & # ?';
-    const description = '<b>Запасы</b> и деньги';
-    assert.equal(await text(page, '#recipient-name'), 'Для Старое');
-    assert.doesNotMatch(await draft(page), /Старое/);
-    assert.equal(await page.locator('#local-link-note').isVisible(), false);
-    await click(page, '#personal-link summary');
-    assert.match(await text(page, '#personal-warning'), /видна каждому/);
-    await page.locator('#personal-name').fill(name);
-    await page.locator('#personal-context').fill(description);
-    await click(page, '#personal-form button[type=submit]');
-    await click(page, '#copy-link');
-    await page.getByText('Ссылка скопирована.', { exact: true }).waitFor();
-    const copied = await page.evaluate(() => navigator.clipboard.readText());
-    assert.equal(copied, await page.locator('#personal-url').inputValue());
-    const generated = new URL(copied);
-    assert.deepEqual([...generated.searchParams], [['client', name], ['context', description]]);
-    assert.equal(generated.origin + generated.pathname, url);
-    await scenario(browser, copied, async (recipient) => {
-      assert.equal(await text(recipient, '#recipient-name'), 'Для ' + name);
-      assert.equal(await text(recipient, '#recipient-context'), description);
-      assert.equal(await recipient.locator('#recipient-context b').count(), 0);
-      assert.doesNotMatch(await draft(recipient), /Мария|Запасы/);
-      await recipient.locator('#contact-name').fill('Гость');
-      assert.doesNotMatch(await recipient.evaluate((key) => localStorage.getItem(key), storageKey), /Мария|Запасы|client|context/);
-      await recipient.goto(url);
-      assert.equal(await recipient.locator('#recipient').isVisible(), false);
-    });
-    await page.locator('#personal-name').fill('Я'.repeat(140));
-    assert.equal((await page.locator('#personal-name').inputValue()).length, 120);
-    await page.locator('#personal-name').fill('');
-    await click(page, '#personal-form button[type=submit]');
-    assert.deepEqual([...new URL(await page.locator('#personal-url').inputValue()).searchParams], [['context', description]]);
-    await page.locator('#personal-context').fill('');
-    await click(page, '#personal-form button[type=submit]');
-    assert.equal(await page.locator('#personal-url').inputValue(), url);
-    const recipient = await context.newPage();
-    await recipient.goto(url + '?client=&context=' + 'Я'.repeat(140));
-    assert.equal(await recipient.locator('#recipient-name').isVisible(), false);
-    assert.equal((await text(recipient, '#recipient-context')).length, 120);
-  }, { permissions: ['clipboard-read', 'clipboard-write'] }));
-
-  await suite.test('5 — local link notice and manual copy fallback', () => scenario(browser, fileUrl, async (page) => {
-    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
-    await click(page, '#personal-link summary');
-    assert.equal(await page.locator('#local-link-note').isVisible(), true);
-    await page.locator('#personal-name').fill('Клиент');
-    await click(page, '#personal-form button[type=submit]');
-    const url = new URL(await page.locator('#personal-url').inputValue());
-    assert.equal(url.protocol, 'file:');
-    assert.equal(url.searchParams.get('client'), 'Клиент');
-    await click(page, '#copy-link');
-    await page.getByText('Скопируйте выделенный текст вручную.', { exact: true }).waitFor();
-    assert.equal(await active(page), 'personal-url');
+  await suite.test('existing personalized URLs remain text-only and private', () => scenario(browser, url + '?client=' + encodeURIComponent('Мария + & # ?') + '&context=' + encodeURIComponent('<b>Запасы</b> и деньги'), async (page) => {
+    assert.equal(await text(page, '#recipient-name'), 'Для Мария + & # ?');
+    assert.equal(await text(page, '#recipient-context'), '<b>Запасы</b> и деньги');
+    assert.equal(await page.locator('#recipient-context b').count(), 0);
+    assert.equal(await page.locator('#personal-link, #personal-form').count(), 0);
+    assert.doesNotMatch(await draft(page), /Мария|Запасы/);
+    await page.locator('#contact-name').fill('Гость');
+    assert.doesNotMatch(await page.evaluate((key) => localStorage.getItem(key), storageKey), /Мария|Запасы|client|context/);
+    await page.goto(url + '?client=&context=' + 'Я'.repeat(140));
+    assert.equal(await page.locator('#recipient-name').isVisible(), false);
+    assert.equal((await text(page, '#recipient-context')).length, 120);
+    await page.goto(url);
+    assert.equal(await page.locator('#recipient').isVisible(), false);
   }));
+
 }
 
 test('JavaScript syntax', () => {
@@ -680,41 +733,6 @@ for (const executablePath of browserPaths.length ? browserPaths : [undefined]) {
         await tests(suite, browser, 'http://127.0.0.1:' + server.address().port + '/kp/');
       } finally {
         await browser.close();
-      }
-    } finally {
-      await new Promise((resolve) => server.close(resolve));
-    }
-  });
-}
-
-if (new Set(browserPaths).size > 1) {
-  test('5 — copied static link opens in the other installed browser', async () => {
-    const server = staticServer();
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    try {
-      const url = 'http://127.0.0.1:' + server.address().port + '/kp/';
-      const sender = await chromium.launch({ executablePath: browserPaths[0] });
-      let copy;
-      try {
-        await scenario(sender, url, async (page) => {
-          await click(page, '#personal-link summary');
-          await page.locator('#personal-name').fill('Новый клиент');
-          await click(page, '#personal-form button[type=submit]');
-          await click(page, '#copy-link');
-          await page.getByText('Ссылка скопирована.', { exact: true }).waitFor();
-          copy = await page.evaluate(() => navigator.clipboard.readText());
-        }, { permissions: ['clipboard-read', 'clipboard-write'] });
-      } finally {
-        await sender.close();
-      }
-      const recipient = await chromium.launch({ executablePath: browserPaths[1] });
-      try {
-        await scenario(recipient, copy, async (page) => {
-          assert.equal(await text(page, '#recipient-name'), 'Для Новый клиент');
-          assert.doesNotMatch(await draft(page), /Новый клиент/);
-        });
-      } finally {
-        await recipient.close();
       }
     } finally {
       await new Promise((resolve) => server.close(resolve));

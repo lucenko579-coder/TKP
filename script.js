@@ -9,24 +9,24 @@ const config = {
 
 const tasks = {
   money: [
-    'Сложно планировать платежи и понимать, хватит ли денег',
-    'Можно начать с анализа движения денег и платёжного календаря. Это поможет заранее видеть предстоящие платежи и возможные периоды нехватки средств.',
+    'Спланировать платежи и заранее увидеть нехватку денег',
+    'Платёжный календарь покажет, когда ожидаются поступления, что нужно оплатить и в какие дни может не хватить денег.',
   ],
   profit: [
-    'Непонятно, сколько бизнес зарабатывает и какие направления прибыльны',
-    'Можно разобраться в доходах, расходах и результатах направлений, чтобы видеть, из чего складывается прибыль.',
+    'Узнать, сколько зарабатывает бизнес и какие направления прибыльны',
+    'Сопоставим доходы и расходы по направлениям, чтобы понять, из чего складывается прибыль.',
   ],
   reports: [
-    'Отчёты не дают понятной картины для решений',
-    'Можно определить нужные показатели и настроить управленческую отчётность, которая отвечает на вопросы собственника.',
+    'Получать понятные отчёты для принятия решений',
+    'Определим, какие показатели нужны для ваших решений, и настроим управленческие отчёты под эти задачи.',
   ],
   planning: [
-    'Сложно планировать развитие и финансовые решения',
-    'Можно подготовить финансовый план и рассматривать последствия решений на основе понятных показателей.',
+    'Спланировать развитие и оценить последствия финансовых решений',
+    'Финансовый план поможет сравнить сценарии развития и оценить, как каждый повлияет на деньги и прибыль.',
   ],
   unknown: [
-    'Хочу разобраться в финансовой ситуации в целом',
-    'Можно начать с диагностики: изучить текущую картину и определить приоритеты.',
+    'Оценить финансовое состояние бизнеса и определить, с чего начать',
+    'Начнём с диагностики, чтобы понять текущее состояние финансов и определить, какие задачи стоит решать первыми.',
   ],
 };
 
@@ -99,6 +99,7 @@ const decimalNumber = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 
 const rubles = (value) => wholeNumber.format(value).replace('-', '−') + ' ₽';
 const textValue = (value) => typeof value === 'string' ? value : '';
 const contactName = byId('contact-name');
+const contactDetails = byId('contact-details');
 const contactTask = byId('contact-task');
 const message = byId('message');
 const messageButton = byId('open-telegram');
@@ -109,8 +110,10 @@ function emptyState() {
   return {
     task: '',
     format: '',
+    serviceSelection: '',
     answers: questions.map(() => null),
     name: '',
+    contact: '',
     description: '',
     source: 'current',
     manual: false,
@@ -127,11 +130,15 @@ function readState() {
     return {
       task: Object.hasOwn(tasks, saved.task) ? saved.task : '',
       format: Object.hasOwn(formats, saved.format) ? saved.format : '',
+      serviceSelection: Object.hasOwn(services, saved.serviceSelection)
+        ? saved.serviceSelection
+        : Object.hasOwn(services, saved.source) ? saved.source : '',
       answers: defaults.answers.map((_, index) => {
         const answer = saved.answers?.[index];
         return Number.isInteger(answer) && answer >= 0 && answer < questions[index].answers.length ? answer : null;
       }),
       name: textValue(saved.name),
+      contact: textValue(saved.contact),
       description: textValue(saved.description),
       source: ['current', 'tariff', ...Object.keys(formats), ...Object.keys(services)].includes(saved.source) ? saved.source : 'current',
       manual: saved.manual === true,
@@ -215,11 +222,32 @@ Object.entries(formats).forEach(([key, format]) => {
 Object.entries(services).forEach(([key, service]) => {
   const card = document.createElement('article');
   card.className = 'card service';
+  const selector = document.createElement('input');
+  selector.type = 'radio';
+  selector.name = 'service-selection';
+  selector.id = key + '-selection';
+  selector.value = key;
+  selector.className = 'sr-only';
+  const selectionLabel = document.createElement('label');
+  selectionLabel.htmlFor = selector.id;
+  selectionLabel.className = 'service-select';
+  const selectionText = document.createElement('span');
+  selectionText.className = 'sr-only';
+  selectionText.textContent = 'Выбрать формат: ' + service.name;
+  selectionLabel.append(selectionText);
+  card.append(selector, selectionLabel);
   const button = heading('button', service.action);
   button.type = 'button';
-  button.className = 'button secondary';
+  button.className = 'button primary';
+  const arrow = heading('span', '↗');
+  arrow.setAttribute('aria-hidden', 'true');
+  button.append(' ', arrow);
   button.dataset.service = key;
-  button.addEventListener('click', () => startInquiry(key));
+  button.addEventListener('click', () => {
+    selector.checked = true;
+    state.serviceSelection = key;
+    startInquiry(key);
+  });
   card.append(heading('h3', service.name), heading('p', service.description));
   if (service.result) {
     const result = document.createElement('div');
@@ -309,6 +337,7 @@ function automaticMessage() {
   ];
   if (state.task) lines.push('Моя задача: ' + tasks[state.task][0]);
   if (state.name.trim()) lines.push('Имя: ' + state.name.trim());
+  if (state.contact.trim()) lines.push('Контакт для обратной связи: ' + state.contact.trim());
   if (state.description.trim()) lines.push('Описание задачи: ' + state.description.trim());
   const topics = compatibilityTopics();
   if (topics.length) lines.push('Хотелось бы обсудить: ' + topics.map(({ topic }) => topic).join(', '));
@@ -343,11 +372,13 @@ function startInquiry(source) {
 function restoreControls() {
   taskChoices.querySelectorAll('input').forEach((input) => { input.checked = input.value === state.task; });
   formatChoices.querySelectorAll('input').forEach((input) => { input.checked = input.value === state.format; });
+  serviceCards.querySelectorAll('input[name="service-selection"]').forEach((input) => { input.checked = input.value === state.serviceSelection; });
   compatibilityQuestions.querySelectorAll('input').forEach((input) => {
     const index = Number(input.name.split('-')[1]);
     input.checked = state.answers[index] === Number(input.value);
   });
   contactName.value = state.name;
+  contactDetails.value = state.contact;
   contactTask.value = state.description;
   byId('task-error').textContent = '';
   showTask();
@@ -355,6 +386,11 @@ function restoreControls() {
   showCompatibility();
   showMessage();
 }
+
+serviceCards.addEventListener('change', (event) => {
+  state.serviceSelection = event.target.value;
+  saveState();
+});
 
 taskChoices.addEventListener('change', (event) => {
   state.task = event.target.value;
@@ -395,7 +431,7 @@ compatibilityQuestions.addEventListener('change', (event) => {
 });
 byId('discuss-tariff').addEventListener('click', () => startInquiry('tariff'));
 
-for (const [field, key] of [[contactName, 'name'], [contactTask, 'description']]) {
+for (const [field, key] of [[contactName, 'name'], [contactDetails, 'contact'], [contactTask, 'description']]) {
   field.addEventListener('input', () => {
     state[key] = field.value;
     showMessage();
@@ -505,10 +541,6 @@ byId('fill-example').addEventListener('click', () => {
 });
 byId('clear-calculator').addEventListener('click', clearCalculator);
 
-const personalForm = byId('personal-form');
-const personalResult = byId('personal-result');
-const personalUrl = byId('personal-url');
-const personalStatus = byId('copy-link-status');
 const shortText = (value) => textValue(value).slice(0, 120).trim();
 
 function showRecipient() {
@@ -522,23 +554,6 @@ function showRecipient() {
   byId('recipient-context').textContent = context;
 }
 
-byId('local-link-note').hidden = location.protocol !== 'file:';
-personalForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const url = new URL(location.href);
-  url.search = '';
-  url.hash = '';
-  for (const [key, id] of [['client', 'personal-name'], ['context', 'personal-context']]) {
-    const value = shortText(byId(id).value);
-    if (value) url.searchParams.set(key, value);
-  }
-  personalStatus.textContent = '';
-  personalUrl.value = url.href;
-  personalResult.hidden = false;
-  personalUrl.focus();
-});
-byId('copy-link').addEventListener('click', () => copyField(personalUrl, personalStatus, 'Ссылка скопирована.'));
-
 byId('reset').addEventListener('click', () => {
   if (!window.confirm('Начать заново и очистить данные этого КП в браузере?')) return;
   state = emptyState();
@@ -550,11 +565,6 @@ byId('reset').addEventListener('click', () => {
   }
   restoreControls();
   clearCalculator();
-  personalForm.reset();
-  personalUrl.value = '';
-  personalStatus.textContent = '';
-  personalResult.hidden = true;
-  byId('personal-link').open = false;
 });
 
 restoreControls();

@@ -108,17 +108,9 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: clamp(1.25rem, 2.2vw
 .credentials strong { color: var(--ink); font-size: 1rem; font-weight: 650; }
 .credentials span { color: var(--muted); font-size: .9rem; }
 .hero-art {
-  display: grid;
-  align-items: center;
-  aspect-ratio: 1.15;
   min-width: 0;
-  padding: clamp(.25rem, 1.65vw, 1.2rem);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: .65rem;
-  background: radial-gradient(ellipse at 68% 28%, #f6e8d1, transparent 70%), linear-gradient(150deg, #faf5ea, #e8d5bc);
 }
-.hero-art svg { width: 100%; height: auto; display: block; }
+.hero-art img { display: block; width: 130%; max-width: none; height: auto; margin-left: -30%; }
 .recipient {
   margin-top: 1.5rem;
   padding: .8rem 1rem;
@@ -235,9 +227,12 @@ legend { padding: 0; margin-bottom: .6rem; font-weight: 650; }
 .summary .price { margin-block: 1.15rem .65rem; }
 .summary button { margin-top: 1.3rem; }
 .price { color: var(--action); font: 1.3rem/1.25 var(--serif); }
-.service { display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: .75rem; font-size: .95rem; }
+.service { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: .75rem; font-size: .95rem; transition: background-color 140ms, border-color 140ms, box-shadow 140ms; }
+.service:has(input[name="service-selection"]:checked) { background: var(--selected); border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action); }
+.service:has(input[name="service-selection"]:focus-visible) { outline: 2px solid var(--action); outline-offset: 4px; }
+.service-select { position: absolute; z-index: 1; inset: 0; cursor: pointer; }
 .service h3 { font-size: clamp(1.15rem, 2vw, 1.35rem); }
-.service .button { align-self: stretch; min-height: 3rem; }
+.service .button { position: relative; z-index: 2; align-self: stretch; min-height: 3rem; }
 .service-result, .service-list { padding-top: .8rem; border-top: 1px solid var(--line); }
 .service-result-label { margin-bottom: .35rem; color: var(--action); font-size: .85rem; font-weight: 650; }
 .service-list { display: grid; align-content: start; gap: .45rem; padding-inline: 0; list-style: none; }
@@ -326,10 +321,6 @@ legend { padding: 0; margin-bottom: .6rem; font-weight: 650; }
 .contact-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
 .contact-layout .field + .field, .contact-layout .hint, .contact-layout .actions { margin-top: .8rem; }
 .reset { margin-top: 1.6rem; }
-.footer { padding-block: 1.5rem 2.25rem; }
-.footer summary { min-height: 2.75rem; padding: .6rem 0; color: var(--action); font-weight: 650; }
-.personal-form { max-width: 43rem; display: grid; gap: .85rem; }
-.personal-form .button { justify-self: start; }
 
 .sr-only {
   position: absolute;
@@ -346,7 +337,7 @@ legend { padding: 0; margin-bottom: .6rem; font-weight: 650; }
 
 @media (min-width: 1024px) {
   section[id] { scroll-margin-block-start: 3.1rem; }
-  main > section, main > footer {
+  main > section {
     min-height: calc(100svh - 3.1rem);
   }
   .hero-layout { min-height: calc(100svh - 3.1rem); padding-block: 1.5rem; }
@@ -359,7 +350,8 @@ legend { padding: 0; margin-bottom: .6rem; font-weight: 650; }
   .task-choice { min-height: 7rem; align-items: center; padding: 1.15rem; }
   .task-cards { gap: 1rem; }
   #calculator { padding-block: 1.25rem; }
-  #calculator h2 { max-width: none; margin-bottom: .65rem; font-size: clamp(2rem, 3.2vw, 2.8rem); }
+  #task h2 { max-width: none; }
+  #calculator h2 { max-width: none; margin-bottom: .65rem; font-size: clamp(2rem, 3.9vw, 3.35rem); }
   #calculator .intro { margin: 0 0 .75rem; }
   #calculator .calculator-inputs, #calculator .calc-results { padding: 1rem 1.2rem; }
   #calculator .calculator-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .85rem; align-items: start; }
@@ -401,8 +393,8 @@ legend { padding: 0; margin-bottom: .6rem; font-weight: 650; }
   .hero-layout, .split, .task-cards, .service-cards, .answer-choices { grid-template-columns: minmax(0, 1fr); }
   .hero-layout { padding-block: 3.45rem 2rem; }
   .hero h1 { font-size: clamp(2.65rem, 9.5vw, 4.2rem); }
-  .hero-art { width: min(100%, 23rem); aspect-ratio: 1.75; padding: .15rem 1rem; }
-  .hero-art svg { max-height: 12rem; }
+  .hero-art { width: min(100%, 28rem); overflow: clip; }
+  .hero-art img { width: 110%; margin-left: -10%; }
   .navigation { justify-content: flex-start; row-gap: 0; column-gap: 1rem; }
   .navigation a { font-size: .875rem; }
   .task-choice { min-height: 2.8rem; }
